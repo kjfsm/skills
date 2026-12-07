@@ -60,7 +60,7 @@ claude plugin install kjfsm-skills@kjfsm --scope project
 | 大きすぎて見通せない   | `/mattpocock-skills:wayfinder`                                                                    |
 | どれを使うか分からない | **`/kjfsm-skills:ask-kjfsm`**                                                                     |
 
-締めまで持つのは `/kjfsm-skills:implement-and-review` である: `/mattpocock-skills:tdd` でビルドし、`/kjfsm-skills:verification-loop` でクリーンランを取り、`/kjfsm-skills:prune-comments` でコメントを削り、`/kjfsm-skills:two-axis-review` でレビューしてからコミットし、PR を出す。**`/kjfsm-skills:implement-and-review` はユーザーからしか呼べない** ので、打たなければこの並びは丸ごと走らない。
+締めまで持つのは `/kjfsm-skills:implement-and-review` である: `/mattpocock-skills:tdd` でビルドし、`/kjfsm-skills:verification-loop` でクリーンランを取り、`/kjfsm-skills:prune-comments` でコメントを削り、`/kjfsm-skills:two-axis-review` でレビューしてからコミットし、PR を出す。`/kjfsm-skills:implement-and-review` は「このチケットを実装して」と頼めばモデルからも呼ばれ、別のセッションへのメッセージで頼んでも動く。
 
 複数セッションにまたがる規模なら、`/mattpocock-skills:grill-with-docs` と `/kjfsm-skills:implement-and-review` の間に `/mattpocock-skills:to-spec` → `/mattpocock-skills:to-tickets` を挟んでチケットへ割る。規模の判定とフロー全体は `/kjfsm-skills:ask-kjfsm` が持つ。
 
@@ -138,7 +138,6 @@ Claude Code のプラグインとして配るエージェントスキル(スラ�
 **ユーザー呼び出し型**
 
 - **[ask-kjfsm](./skills/kjfsm-skills/engineering/ask-kjfsm/SKILL.md)** — どのスキルやフローが自分の状況に合うかを尋ねる。このリポジトリのスキルを案内するルーター。
-- **[implement-and-review](./skills/kjfsm-skills/engineering/implement-and-review/SKILL.md)** — スペックやチケットが記述する作業を、既定ブランチへの追従からビルド・検証・コメント削り・二軸レビュー・PR まで1本で進める。
 - **[propose-features](./skills/kjfsm-skills/engineering/propose-features/SKILL.md)** — 既存のアプリに足すと便利な機能を、アプリの目的・コードから読める欠け・利用ログを根拠に洗い出し、レポートにして、選んだ1件を grill で詰める。
 - **[setup-repo](./skills/kjfsm-skills/engineering/setup-repo/SKILL.md)** — このリポジトリのエージェント向け設定を一括で敷く — 規約とドキュメント配置、パス別ルール、CI、弾く機構。再実行すると現況を読み、足りない工程とずれた箇所だけを当てる。
 - **[squash-d1-migrations](./skills/kjfsm-skills/engineering/squash-d1-migrations/SKILL.md)** — 積み上がった D1 のマイグレーションを1本に畳み、適用済みの各環境と突き合わせる。
@@ -150,6 +149,7 @@ Claude Code のプラグインとして配るエージェントスキル(スラ�
 - **[dev-bypass-sign-in](./skills/kjfsm-skills/engineering/dev-bypass-sign-in/SKILL.md)** — 叩くだけでサインイン済みになる開発・E2E 用の入口(dev bypass)を作るか、成果物に戸を置かずに済ませる。成果物から開発用の戸を無くしたいとき、ログインの要る画面を E2E やエージェントから駆動したいとき、dev サーバーでソーシャルログインやパスワード登録を踏まずに座りたいとき、better-auth の `testUtils` の使いどころを決めるとき、既存の bypass の戸が本番の成果物に残っていないか確かめたいとき、他のスキルが認証済みのセッションを必要とするときに使う。
 - **[drizzle-generate-non-interactive](./skills/kjfsm-skills/engineering/drizzle-generate-non-interactive/SKILL.md)** — TTY の無いところで `drizzle-kit generate` を完走させる。エージェント・フック・CI から generate を回すとき、`Interactive prompts require a TTY terminal` で落ちたとき、`missing_hints` で exit 2 したとき、rename を含むスキーマ変更のマイグレーションを生成するときに使う。
 - **[fix-on-integration-branch](./skills/kjfsm-skills/engineering/fix-on-integration-branch/SKILL.md)** — レビューの一覧にある多数の項目を、統合ブランチへ向けた PR に割って実装役に並列で直させ、1本ずつ差分を読んで検証してから統合ブランチへ入れ、最後に既定ブランチ向けの PR を1本出して止まる。指摘の一覧をまとめて直してと頼まれたとき、ユーザーが見ていない間(夜間など)に多数の修正を進めておくとき、他のスキルが一覧の項目をまとめて直す進行を必要とするときに使う。
+- **[implement-and-review](./skills/kjfsm-skills/engineering/implement-and-review/SKILL.md)** — スペックやチケットが記述する作業を、既定ブランチへの追従からビルド・検証・コメント削り・二軸レビュー・PR まで1本で進める。チケットやスペック(issue 番号・PRD)を渡されて「実装して」「作って PR まで出して」と頼まれたとき、別のセッションの最初の入力やセッション間のメッセージでチケットの実装を頼まれたとき、他のスキルがチケットを PR まで仕上げる進行を必要とするときに使う。
 - **[launch-implementation-session](./skills/kjfsm-skills/engineering/launch-implementation-session/SKILL.md)** — 設計を詰め終えたあとの実装を、別のセッションで `/kjfsm-skills:implement-and-review` に走らせ、終わったら立てた側へ知らせるよう最初の入力で伝える。grill や to-spec・to-tickets を終えて作業を始めるとき、「別セッションで実装して」と言われたとき、gh stack の層を別セッションで積むとき、他のスキルがチケットの実装セッションを立てる必要があるときに使う。
 - **[make-installable-pwa](./skills/kjfsm-skills/engineering/make-installable-pwa/SKILL.md)** — Web アプリ(主に Cloudflare Workers の Vite React SPA)を、ホーム画面へインストールできる PWA にする — manifest・アイコン・iOS 向けの meta を足し、Service Worker は既定で入れない。「PWA にして」「ホーム画面に追加できるように」「アプリとしてインストールできるように」と頼まれたとき、manifest やアプリのアイコンを作るとき、Service Worker を入れるか決めるとき、インストールできない・`Page.getInstallabilityErrors` が空にならないときに使う。standalone での見た目(safe area・100vh・ステータスバー)は `mobile-native` が持つ。
 - **[mechanical-rename](./skills/kjfsm-skills/engineering/mechanical-rename/SKILL.md)** — 多数のファイルにまたがる、ロジックを変えない改名・移動をシェルの一括置換で済ませる規律。「この概念の名前を〜に変えて」「コードの中の呼び名をそろえて」「ディレクトリ(ファイル)を〜へ移して」「import パスを付け替えて」と頼まれたとき、他のスキルの実装がパスやシンボル名の機械的な置換に閉じるときに使う。1つのファイルの中で済む改名には使わない。

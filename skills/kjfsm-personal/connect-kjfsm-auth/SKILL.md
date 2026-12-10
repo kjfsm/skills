@@ -11,7 +11,7 @@ kjfsm のアプリはパスワードも Google のクライアントも持たな
 
 - `docs/implementation-notes.md` の「RP 側」「RP を繋ぐときに詰まったところ」 — 下の各設定がなぜ要るか
 - `docs/operations.md` の「クライアントを管理する」 — `auth-kjfsm-cli` の全オプション
-- `CONTEXT.md` — IdP / RP / クライアント / ユーザー / アカウントの呼び分け
+- `GLOSSARY.md` — IdP / RP / クライアント / ユーザー / アカウントの呼び分け
 
 参考例は `~/github/kjfsm/live-note`(`app/lib/auth.server.ts`・`vite.config.ts`・`README.md`)。
 

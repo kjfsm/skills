@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 ## メインフロー: アイデア → 出荷
 
-1. **`/mattpocock-skills:grill-with-docs`** — インタビューでアイデアを研ぐ。**コードベースがある** ならここから始め、学んだことを `CONTEXT.md` と ADR に残す。コードベースがない → **`/mattpocock-skills:grill-me`**(同じ `/mattpocock-skills:grilling` プリミティブを走らせるが、記録は残さない)。
+1. **`/mattpocock-skills:grill-with-docs`** — インタビューでアイデアを研ぐ。**コードベースがある** ならここから始め、学んだことを `GLOSSARY.md` と ADR に残す。コードベースがない → **`/mattpocock-skills:grill-me`**(同じ `/mattpocock-skills:grilling` プリミティブを走らせるが、記録は残さない)。
 2. **会話だけでは決着しない問い**(状態、ビジネスロジック、実際に見ないと決まらない UI)がある → プロトタイプへ寄り道する。**`/mattpocock-skills:handoff`** で外へ出し、新しいセッションの **`/mattpocock-skills:prototype`** が使い捨てのコードで答え、`/mattpocock-skills:handoff` で持ち帰る。
 3. 複数セッションにまたがるビルド → **`/mattpocock-skills:to-spec`**(スレッドをスペックに変換)、続けて **`/mattpocock-skills:to-tickets`** でトレーサーバレット方式のチケットに分割し、それぞれに **ブロッキングエッジ** を宣言させる。ローカルは `.scratch/<feature>/issues/` に1チケット1ファイル、実トラッカーではそのエッジがネイティブなブロッキングリンクになる。チケットごとに **`/kjfsm-skills:launch-implementation-session`** で別のセッションを立てて **`/kjfsm-skills:implement-and-review`** を走らせ、終わったら知らせてもらう — 設計を詰めたセッションは残り、報告を受けてマージを確かめる。閉じ方まで同じスキルが持つ。1セッションで収まる → その場で **`/kjfsm-skills:implement-and-review`**。
 
@@ -46,7 +46,7 @@ disable-model-invocation: true
 ## スタンドアロン
 
 - **`/kjfsm-skills:propose-features`** — 既存のアプリに「次に足すと便利な機能」を探したいときに。目的のファイル(`docs/product.md`)・コードから読める欠け・利用ログを根拠に候補を出し、1つ選んだら grill で詰めて `/mattpocock-skills:to-spec` でメインフローに持ち込む。直す・整える側の候補は `/mattpocock-skills:improve-codebase-architecture`。
-- **`/mattpocock-skills:grill-me`** — `/mattpocock-skills:grill-with-docs` と同じ容赦ないインタビューを、**コードベースがない** ときに。ステートレスで、ローカルには何も保存せず `CONTEXT.md` も作らない。
+- **`/mattpocock-skills:grill-me`** — `/mattpocock-skills:grill-with-docs` と同じ容赦ないインタビューを、**コードベースがない** ときに。ステートレスで、ローカルには何も保存せず `GLOSSARY.md` も作らない。
 - **`/mattpocock-skills:prototype`** — デザイン上の問い1つに答える、小さく使い捨てのプログラム。答えだけ残してコードは消す。メインフロー手順2の寄り道だが、そこに限らない。
 - **`/mattpocock-skills:research`** — 調べ物の力仕事を **バックグラウンドエージェント** に委ね、**一次情報源** に当たった引用付きのマークダウンを残す。読んでいる間も作業を続けられる。成果は `/mattpocock-skills:grill-with-docs` でメインフローに **持ち込む** — リサーチは思考の材料であって、代わりにはならない。
 - **`/mattpocock-skills:teach`** — 現在のディレクトリをステートフルな作業スペースとして、複数セッションにわたり概念を学ぶ。

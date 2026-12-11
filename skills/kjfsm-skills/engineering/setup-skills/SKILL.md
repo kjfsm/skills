@@ -9,7 +9,7 @@ description: このリポジトリをエンジニアリング系スキル向け�
 
 - **イシュートラッカー** — イシューがどこにあるか(既定は GitHub)
 - **トリアージラベル** — 5つのトリアージロールに使う文字列
-- **ドメインドキュメント** — `CONTEXT.md` と ADR の置き場所と、読む側のルール
+- **ドメインドキュメント** — `GLOSSARY.md` と ADR の置き場所と、読む側のルール
 - **検証ゲート** — 変更が動くと確かめるコマンドとその順序
 - **応答と記述の規約** — ユーザーに話す言語と、書いたものの宛先
 
@@ -21,7 +21,7 @@ description: このリポジトリをエンジニアリング系スキル向け�
 
 - `git remote -v` — GitHub か GitLab か、どのリポジトリか
 - リポジトリルートの `AGENTS.md` と `CLAUDE.md` — どちらが存在し、どちらが本文を持つか(`CLAUDE.md` が `@AGENTS.md` を取り込むだけか、symlink か、実体か)? すでにどちらかに `## Agent skills` セクションがあるか?
-- リポジトリルートの `CONTEXT.md` と `CONTEXT-MAP.md`
+- リポジトリルートの `GLOSSARY.md` と `GLOSSARY-MAP.md`
 - `docs/adr/` とあらゆる `src/*/docs/adr/` ディレクトリ
 - `docs/agents/` — このスキルの過去の出力がすでに存在するか?
 - `.scratch/` — ローカル markdown のイシュートラッカー規約がすでに使われている印
@@ -51,7 +51,7 @@ description: このリポジトリをエンジニアリング系スキル向け�
 
 デフォルトはロール名そのまま: `needs-triage`、`needs-info`、`ready-for-agent`、`ready-for-human`、`wontfix`。「いいえ」(たいていはトラッカーが `bug:triage` のような別名を使っている)のときだけ対応を集め、`triage` が重複を作らず既存のラベルを使えるようにする。
 
-**Section C — ドメインドキュメント。** 既定は **単一コンテキスト**(ルートに `CONTEXT.md` と `docs/adr/` を1組)で、尋ねずに書く。**複数コンテキスト**(コンテキストごとの `CONTEXT.md` を指すルートの `CONTEXT-MAP.md`)は、モノレポの兆候があったときだけ提案し、どちらにするか確認する。
+**Section C — ドメインドキュメント。** 既定は **単一コンテキスト**(ルートに `GLOSSARY.md` と `docs/adr/` を1組)で、尋ねずに書く。**複数コンテキスト**(コンテキストごとの `GLOSSARY.md` を指すルートの `GLOSSARY-MAP.md`)は、モノレポの兆候があったときだけ提案し、どちらにするか確認する。
 
 **Section D — 検証ゲート。** `/kjfsm-skills:verification-loop` が上から順に走らせるコマンド列。探索で **実際に見つけたコマンドだけ** から提案し、慣習から推測して埋めない。1問だけ尋ねる:
 

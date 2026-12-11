@@ -4,8 +4,9 @@
 
 ## 探索する前に、これらを読む
 
-- リポジトリルートの **`CONTEXT.md`**、あるいは
-- 存在すればリポジトリルートの **`CONTEXT-MAP.md`** — コンテキストごとに1つの `CONTEXT.md` を指している。話題に関連するものをそれぞれ読む。
+- リポジトリルートの **`GLOSSARY.md`**、あるいは
+- 存在すればリポジトリルートの **`GLOSSARY-MAP.md`** — コンテキストごとに1つの `GLOSSARY.md` を指している。話題に関連するものをそれぞれ読む。
+- 旧名の `CONTEXT.md` / `CONTEXT-MAP.md` しか無ければそれを読み、`git mv` で新しい名前へ改名することを報告に添える。
 - **`docs/adr/`** — これから作業しようとしている領域に触れる ADR を読む。複数コンテキストのリポジトリでは、コンテキスト範囲の決定について `src/<context>/docs/adr/` も確認する。
 
 これらのファイルのいずれかが存在しない場合は、**黙って進める**。その不在を指摘せず、先回りして作成を提案しない。(`/mattpocock-skills:grill-with-docs` と `/mattpocock-skills:improve-codebase-architecture` から到達する)`/mattpocock-skills:domain-modeling` スキルが、用語や決定が実際に解決したときに遅延生成する。
@@ -16,31 +17,31 @@
 
 ```
 /
-├── CONTEXT.md
+├── GLOSSARY.md
 ├── docs/adr/
 │   ├── 0001-event-sourced-orders.md
 │   └── 0002-postgres-for-write-model.md
 └── src/
 ```
 
-複数コンテキストのリポジトリ(ルートに `CONTEXT-MAP.md` が存在する):
+複数コンテキストのリポジトリ(ルートに `GLOSSARY-MAP.md` が存在する):
 
 ```
 /
-├── CONTEXT-MAP.md
+├── GLOSSARY-MAP.md
 ├── docs/adr/                          ← system-wide decisions
 └── src/
     ├── ordering/
-    │   ├── CONTEXT.md
+    │   ├── GLOSSARY.md
     │   └── docs/adr/                  ← context-specific decisions
     └── billing/
-        ├── CONTEXT.md
+        ├── GLOSSARY.md
         └── docs/adr/
 ```
 
 ## 用語集の語彙を使う
 
-あなたの出力がドメインの概念を名指しするとき(イシューのタイトル、リファクタリングの提案、仮説、テスト名など)は、`CONTEXT.md` で定義された用語を使う。用語集が明示的に避けている同義語には流れない。
+あなたの出力がドメインの概念を名指しするとき(イシューのタイトル、リファクタリングの提案、仮説、テスト名など)は、`GLOSSARY.md` で定義された用語を使う。用語集が明示的に避けている同義語には流れない。
 
 必要な概念がまだ用語集にない場合、それはシグナルである — プロジェクトが使っていない言葉を作り出しているか(考え直す)、本当のギャップがあるか(`/mattpocock-skills:domain-modeling` のためにメモしておく)のどちらかである。
 

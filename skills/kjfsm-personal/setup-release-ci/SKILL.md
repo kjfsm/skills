@@ -33,7 +33,7 @@ description: kjfsm の Workers リポジトリに、changesets の Version PR �
 ## 3. release.yml(main への push で起動)
 
 - 順番は次のとおり: checkout → setup → `actions/create-github-app-token`(`client-id`・`private-key`)→ changesets/action(`github-token` に App のトークン、`publish-script: pnpm release:tag`、`push-git-tags: false`、`create-github-releases: false`)→ タグを見て release を進める → npm の publish。
-- changesets/action はコミットの SHA で固定する(`@<sha> # v2.1.2`)。`v2` という major タグは無く、`@v2` は同名のブランチに当たって中身が動く。
+- アクションはすべてコミットの SHA で固定し、末尾に `# vX.Y.Z` を書く。上げるのは `.github/dependabot.yml`(github-actions を週1で1束。手本は kjfsm/circle-scheduler)に任せる。CI は Version PR でしか回らないので、Dependabot の PR は Actions の時間を使わない。changesets/action は特に外せない: `v2` という major タグは無く、`@v2` は同名のブランチに当たって中身が動く。
 - **changesets/action v2 の出力名はハイフン区切り**(`has-changesets`・`pr-number`)。v1 の `hasChangesets` で条件を書くと、黙って skipped になる。
 - **release を進めるかは、HEAD のタグで判定する。** `git ls-remote --tags origin` で HEAD を指すタグを探す。`published` の出力では判定しない。タグを push したあとに落ちて再実行すると、`published` が立たないからである。
 - **release は `gh api -X PATCH repos/$GITHUB_REPOSITORY/git/refs/heads/release -f sha=$head -F force=false` で進める。** checkout は浅い clone なので、`git push` は fast-forward かを確かめられずに弾く。`force=false` にしておけば、release が HEAD の祖先でないとき GitHub が断る。この ref の更新は GITHUB_TOKEN のままでよい。ワークフローは起動しないが、Workers Builds の GitHub App には届く。
@@ -55,10 +55,24 @@ description: kjfsm の Workers リポジトリに、changesets の Version PR �
   - `PATCH /accounts/{acc}/builds/workers/{script_tag}` の `git_repository.branch`
   - `PATCH /accounts/{acc}/builds/triggers/{trigger_uuid}` の `branch_includes`
 
-  変えるのはこの2項目だけにする。watch paths(`path_excludes`)・deploy command・`previews_enabled` は、今の値を保つ。
-
 - **移す順序**: main の先頭から release を作る → 2か所を切り替える → 移行 PR をマージする。移行 PR を先にマージすると、main への push で本番に出る。
-- Previews を使うかは、ユーザーに聞く。使わないなら `previews_enabled: false` にする。そうすると release 以外のブランチはビルドされない。main を追う staging が要るなら、別の Worker(例: `souko-staging`)の production branch を main にする。
+- コマンドは次の形に揃える。script の中身は `align-cf-init` スキルの scripts の行が持つ。
+
+  |                | 本番(release)                                            | Previews(release 以外)      |
+  | -------------- | -------------------------------------------------------- | --------------------------- |
+  | Root directory | Worker の package(単一は `/`、モノレポは `/apps/<名前>`) | 本番と同じ                  |
+  | Build command  | `pnpm run build`                                         | 空                          |
+  | Deploy command | `pnpm run deploy`                                        | `pnpm run deploy:preview`   |
+  | watch paths    | Worker ごとに決める                                      | 本番と同じ include・exclude |
+
+  `pnpm deploy` と書かない(pnpm 自身のコマンドに当たる)。Previews の Build が空なのは、cf(1.1.0 時点)にプレビュー用の出力を作る `cf build` が無く、`cf previews deploy --prebuilt` が本番用の出力を受け付けないからである。モノレポも `pnpm --filter` で書き分けず、Root directory で Worker を選ぶ — どのリポジトリでもコマンドが同じになる。
+
+  private registry(souko)の認証は、ビルド変数(secret)`pnpm_config__auth` に `{"https://pkg.souko.kjfsm.net/npm-private/":{"@":{"authToken":"<token>"}}}` を入れ、本番と Previews の両方に置く。Build command で `~/.npmrc` を書いて install し直す形にしない。リポジトリの `.npmrc` に `${TOKEN}` と書く形は、pnpm 12 以降が環境変数を展開せずに捨てる。
+
+- **Previews は有効にし、プレビュー用の D1・R2 に向ける**(`cloudflare.config.ts` の `isPreview` の分岐)。本番のデータには向けない。名前は D1 が `<worker>-preview-db`、R2 が `<本番のバケット>-preview`。`release` のプレビューは本番ビルドと二重になるので、`PATCH .../builds/workers/{tag}/previews/{preview_id}` で `auto_build: false` にする(Previews の対象からブランチを外す設定は無い)。プレビューの Service Binding はデプロイ済みの Worker しか呼べず、別の Worker のプレビューは呼べない。呼び先が要る画面は、プレビューでは無効として扱う(souko-web の `noRegistry` が手本)。
+- プレビューのソーシャルログインは better-auth の `oAuthProxy` で本番のコールバックを経由させる。手本は kjfsm/circle-scheduler の `app/auth/auth.ts` と `app/api/auth.ts`(本番ホストで受け取り口を閉じる。閉じないと login CSRF になる)。`oAuthProxy` が中継するのは `/sign-in/social` と `/callback/:id` だけで、genericOAuth は通らない。鍵 `OAUTH_PROXY_SECRET` は本番の env に宣言せず、値があるときだけ plugin を載せる — 宣言すると、未投入のまま release に出たとき `cf deploy` が落ちる。プレビューの secret は本番から継承されないので、base config に別に入れる(cf に入れるコマンドが無いので `wrangler preview base-config secret put <NAME> --worker-name <worker>`)。`OAUTH_PROXY_SECRET` だけは本番と同じ値にする。
+- **コマンドを変える時機**: 本番のビルドは release への push でしか走らない。変更の PR を main にマージしてから Version PR をマージするまでの間に、本番の Build・Deploy command を変える。Previews は、マージの直後に変え、落ちたビルドを retry する。base config は `--patch-existing-previews true` で既にあるプレビューへ写すが、Previews を無効にしていた間に作られたプレビューには写らないことがある。変えたあと `cf builds previews get` で1つずつ確かめ、残っていれば `cf builds previews edit` で直す。
+- プレビューのビルドを試しに起こすときは、ブランチを push する。`cf builds create --branch <branch>` は、ブランチに関係なく本番の設定でビルドし、本番へデプロイする。
 - デプロイの成否は、**release のビルド** で見る。同じコミットで main の Preview のビルドが落ちていても、それは本番ではない。
 - モノレポの watch paths の決め方は `align-cf-init` スキルが持つ。
 

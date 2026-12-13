@@ -55,10 +55,20 @@ description: kjfsm の Workers リポジトリに、changesets の Version PR �
   - `PATCH /accounts/{acc}/builds/workers/{script_tag}` の `git_repository.branch`
   - `PATCH /accounts/{acc}/builds/triggers/{trigger_uuid}` の `branch_includes`
 
-  変えるのはこの2項目だけにする。watch paths(`path_excludes`)・deploy command・`previews_enabled` は、今の値を保つ。
-
 - **移す順序**: main の先頭から release を作る → 2か所を切り替える → 移行 PR をマージする。移行 PR を先にマージすると、main への push で本番に出る。
-- Previews を使うかは、ユーザーに聞く。使わないなら `previews_enabled: false` にする。そうすると release 以外のブランチはビルドされない。main を追う staging が要るなら、別の Worker(例: `souko-staging`)の production branch を main にする。
+- コマンドは次の形に揃える。script の中身は `align-cf-init` スキルの scripts の行が持つ。
+
+  |                | 本番(release)       | Previews(release 以外)      |
+  | -------------- | ------------------- | --------------------------- |
+  | Build command  | `pnpm run build`    | 空                          |
+  | Deploy command | `pnpm run deploy`   | `pnpm run deploy:preview`   |
+  | watch paths    | Worker ごとに決める | 本番と同じ include・exclude |
+
+  `pnpm deploy` と書かない(pnpm 自身のコマンドに当たる)。Previews の Build が空なのは、cf 1.0.0 にプレビュー用の出力を作る `cf build` が無く、`cf previews deploy --prebuilt` が本番用の出力を受け付けないからである。
+
+- **Previews は有効にし、プレビュー用の D1・R2 に向ける**(`cloudflare.config.ts` の `isPreview` の分岐)。本番のデータには向けない。`release` のプレビューは本番ビルドと二重になるので、`PATCH .../builds/workers/{tag}/previews/{preview_id}` で `auto_build: false` にする(Previews の対象からブランチを外す設定は無い)。main を追う staging が要るなら、別の Worker(例: `souko-staging`)の production branch を main にする。
+- プレビューのソーシャルログインは better-auth の `oAuthProxy` で本番のコールバックを経由させる。手本は kjfsm/circle-scheduler の `app/auth/auth.ts` と `app/api/auth.ts`(本番ホストで受け取り口を閉じる。閉じないと login CSRF になる)。`oAuthProxy` が中継するのは `/sign-in/social` と `/callback/:id` だけで、genericOAuth は通らない。鍵 `OAUTH_PROXY_SECRET` は本番の env に宣言せず、値があるときだけ plugin を載せる — 宣言すると、未投入のまま release に出たとき `cf deploy` が落ちる。プレビューの secret は本番から継承されないので、base config に別に入れる。
+- **コマンドを変える時機**: 本番のビルドは release への push でしか走らない。変更の PR を main にマージしてから Version PR をマージするまでの間に、本番の Build・Deploy command を変える。Previews と main を追う staging は、マージの直後に変え、落ちたビルドを retry する。
 - デプロイの成否は、**release のビルド** で見る。同じコミットで main の Preview のビルドが落ちていても、それは本番ではない。
 - モノレポの watch paths の決め方は `align-cf-init` スキルが持つ。
 

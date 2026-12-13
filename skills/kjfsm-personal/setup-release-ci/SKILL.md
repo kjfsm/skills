@@ -10,6 +10,8 @@ description: kjfsm の Workers リポジトリに、changesets の Version PR �
 - **main**: 変更は changeset を添えてマージする。main への push のたびに release.yml が **Version Packages PR** を作り直す。CI(検証ゲート)は **その PR でだけ** 回り、本番に出る直前の検査になる。main を追う staging の Worker を置いてもよい。
 - **release**: Version PR のマージで版のタグが付き、release.yml が release を進める。Workers Builds は release を本番ブランチにしているので、そこで本番にデプロイされる。npm への publish も release.yml がこの時点で行う。
 
+**CI はリリース向けにだけ動く。** 普段の PR と main への push では走らせず、本番に出る直前の Version PR で1回だけ回す。その間のゲートは、手元の pre-push が担う。
+
 手本は kjfsm/circle-scheduler の `.github/workflows/release.yml` と `verify.yml`(ADR 0047)である。npm の publish は kjfsm/souko の `release.yml`(ADR 0006・0025・0028)が手本になる。`gh api repos/<owner>/<repo>/contents/<path>` で読んでから写す。ここに置くのは、写すときに外すと壊れる点の一覧である。
 
 **本番に効く操作は、中身を示してユーザーの許可を取ってから行う。** 対象は、release ブランチの作成、Workers Builds の設定変更、Version PR のマージ、本番に出る PR のマージ。
@@ -38,7 +40,7 @@ description: kjfsm の Workers リポジトリに、changesets の Version PR �
 - permissions は `contents: write` と `pull-requests: write`。npm を OIDC で publish するときは `id-token: write` も足す。
 - setup: `pnpm/setup@v3` は pnpm 11 以上しか入れられない。`packageManager` が pnpm 10 なら、`pnpm/action-setup@v6` と `actions/setup-node@v7`(`node-version-file`・`cache: pnpm`)を使う。
 
-## 4. CI(検証ゲート)
+## 4. CI(検証ゲート)— Version PR でだけ動かす
 
 - 起動は `on: pull_request: branches: [main]` と `workflow_dispatch` にする。ジョブに `if: github.event_name != 'pull_request' || github.head_ref == 'changeset-release/main'` を付ける。普段の PR では skipped になり、Actions の時間を使わない。
 - main への push での起動と、`paths` / `paths-ignore` の絞り込みは消す。Version PR の差分は版と CHANGELOG だけなので、絞り込むと一度も走らない。
@@ -53,6 +55,7 @@ description: kjfsm の Workers リポジトリに、changesets の Version PR �
   - `PATCH /accounts/{acc}/builds/triggers/{trigger_uuid}` の `branch_includes`
 
   変えるのはこの2項目だけにする。watch paths(`path_excludes`)・deploy command・`previews_enabled` は、今の値を保つ。
+
 - **移す順序**: main の先頭から release を作る → 2か所を切り替える → 移行 PR をマージする。移行 PR を先にマージすると、main への push で本番に出る。
 - Previews を使うかは、ユーザーに聞く。使わないなら `previews_enabled: false` にする。そうすると release 以外のブランチはビルドされない。main を追う staging が要るなら、別の Worker(例: `souko-staging`)の production branch を main にする。
 - デプロイの成否は、**release のビルド** で見る。同じコミットで main の Preview のビルドが落ちていても、それは本番ではない。

@@ -33,7 +33,7 @@ description: kjfsm の Workers リポジトリに、changesets の Version PR �
 ## 3. release.yml(main への push で起動)
 
 - 順番は次のとおり: checkout → setup → `actions/create-github-app-token`(`client-id`・`private-key`)→ changesets/action(`github-token` に App のトークン、`publish-script: pnpm release:tag`、`push-git-tags: false`、`create-github-releases: false`)→ タグを見て release を進める → npm の publish。
-- changesets/action はコミットの SHA で固定する(`@<sha> # v2.1.2`)。`v2` という major タグは無く、`@v2` は同名のブランチに当たって中身が動く。
+- アクションはすべてコミットの SHA で固定し、末尾に `# vX.Y.Z` を書く。上げるのは `.github/dependabot.yml`(github-actions を週1で1束。手本は kjfsm/circle-scheduler)に任せる。CI は Version PR でしか回らないので、Dependabot の PR は Actions の時間を使わない。changesets/action は特に外せない: `v2` という major タグは無く、`@v2` は同名のブランチに当たって中身が動く。
 - **changesets/action v2 の出力名はハイフン区切り**(`has-changesets`・`pr-number`)。v1 の `hasChangesets` で条件を書くと、黙って skipped になる。
 - **release を進めるかは、HEAD のタグで判定する。** `git ls-remote --tags origin` で HEAD を指すタグを探す。`published` の出力では判定しない。タグを push したあとに落ちて再実行すると、`published` が立たないからである。
 - **release は `gh api -X PATCH repos/$GITHUB_REPOSITORY/git/refs/heads/release -f sha=$head -F force=false` で進める。** checkout は浅い clone なので、`git push` は fast-forward かを確かめられずに弾く。`force=false` にしておけば、release が HEAD の祖先でないとき GitHub が断る。この ref の更新は GITHUB_TOKEN のままでよい。ワークフローは起動しないが、Workers Builds の GitHub App には届く。

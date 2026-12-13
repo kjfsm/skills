@@ -14,5 +14,6 @@ claude plugin install kjfsm-personal@kjfsm
 - **[connect-kjfsm-auth](./connect-kjfsm-auth/SKILL.md)** — kjfsm のアプリに、共通の IdP kjfsm-auth(`auth.kjfsm.net`)の RP としてログインを付ける。kjfsm の新しいサービスに認証が要るとき(better-auth に email/password や Google を直接組む前)、`genericOAuth` で kjfsm-auth に繋ぐとき、RP のクライアントを `auth-kjfsm-cli` で作る・作り直すとき、RP のログインが `invalid_client`・404・`unable_to_get_user_info` で落ちるときに使う。
 - **[kjfsm-shared-db](./kjfsm-shared-db/SKILL.md)** — 共有 D1(`kjfsm-shared-db`)にすでに相乗りしているリポジトリで、スキーマを変える・共有 D1 から抜けるときの規律。`wrangler.jsonc` が `kjfsm-shared-db` を bind しているリポジトリでマイグレーションを生成・適用するとき、そこで `drizzle-kit push` を叩きそうになったとき、共有 D1 のサービスを専用の D1 へ移す・畳むときに使う。新しいサービスは共有 D1 に入れない(専用の D1 を作る)。
 - **[setup-cf-app](./setup-cf-app/SKILL.md)** — 新規の Cloudflare Workers フルスタックアプリを、GitHub のテンプレート `kjfsm/cf-workers-free-template`(アクセスの速い Vite の React SPA + Hono の API Worker)を写して立ち上げる。テンプレートが見えなければ公式テンプレートから組む。「環境構築」「新規プロジェクト」「新しいアプリを作る」「セットアップ」「スキャフォールド」などで参照する。
+- **[setup-release-ci](./setup-release-ci/SKILL.md)** — kjfsm の Workers リポジトリに、changesets の Version PR と release ブランチで本番に出すリリースの CI を敷く、または揃える。「release ブランチ方式にして」「CI を Version PR でだけ回して」「main へのマージで本番に出ないようにして」と頼まれたとき、Workers Builds の本番ブランチを変えるとき、npm(souko を含む)への publish を release.yml に載せるとき、Version PR で CI が起動しない・release が進まないときに使う。
 
 <!-- catalog:end -->

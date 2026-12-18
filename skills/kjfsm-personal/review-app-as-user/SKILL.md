@@ -17,9 +17,11 @@ argument-hint: "[本番の URL] [見てほしい流れ・画面]"
 
 対象リポジトリを cwd にして始める。`git fetch` してから、`origin/<既定ブランチ>` の `docs/product.md` を読む(`git show origin/main:docs/product.md`)。
 
-- **`docs/product.md` が無い・「誰が使うか」か「何のために使うか」が空** → 下書きを作ってから進む。目的が無いまま画面を見ると、案は好みの話になるからである。作業ツリーに未コミットの `docs/product.md` があれば、それを使う
+- **`docs/product.md` が無い・「誰が使うか」か「何のために使うか」が空** → 下書きを作ってから進む。目的が無いまま画面を見ると、案は好みの話になるからである
+  - 下書きは worktree に書く。`git worktree add --detach .claude/worktrees/review-app origin/<既定ブランチ>` で切り、そこの `docs/product.md` を基準にする。作業ツリーには書かない — 同じリポジトリで動いている別のセッションの変更と混ざる。本番で見るときも、下書きのためにこの worktree を作る。開発サーバーで見るときは、手順2でも同じ worktree を使う
+  - 作業ツリーに未コミットの `docs/product.md` があれば、読むだけにして出典の1つにする
   - 出典は README の冒頭、用語集(`GLOSSARY.md`)、`docs/` の概要、ADR、ロードマップの issue。手順2でつないだあとの本番の LP やトップの説明文も出典になる
-  - 次の形で作業ツリーの `docs/product.md` に書く。各節は数行にする。資料から起こした行には `(下書き: README)` のように出典を付ける。ロードマップの「後回し」は「しない」と分けて `(下書き: 後回し #123)` とする
+  - 次の形で worktree の `docs/product.md` に書く。各節は数行にする。資料から起こした行には `(下書き: README)` のように出典を付ける。ロードマップの「後回し」は「しない」と分けて `(下書き: 後回し #123)` とする
 
     ```markdown
     # <アプリ名>
@@ -39,7 +41,7 @@ argument-hint: "[本番の URL] [見てほしい流れ・画面]"
 
   - 「何をしないか」は、資料から引けなければ空で残す
   - 「誰が」「何のために」が資料から1行も引けなければ、画面から推して書き、`(下書き: 推測)` と付ける。推測の目的で選んだ案は、目的の文が画面そのものの言い換えになりやすい。報告の冒頭でそのことを断る
-  - コミットはしない。報告で下書きを作ったことを伝え、残すかはユーザーが決める
+  - コミットはしない。worktree は片付けで消すので、下書きの全文を報告に載せる。残すかはユーザーが決める(手順5)
 - **見る場所** → 引数の URL を使う。無ければ本番を探す: `gh repo view --json homepageUrl`、README・`AGENTS.md` に書かれた本番のドメイン、`cloudflare.config.ts` / `wrangler.jsonc` の routes とカスタムドメイン。LP とアプリが分かれていればアプリの方にする。本番が決まらなければ、手順2で開発サーバーを立てる
 - **重複を除くための一覧** → `gh issue list --state open --limit 200` と、`gh issue list --state closed --search "reason:not-planned" --limit 100` の題を控える。`product.md` の「何をしないか」も却下済みとして扱う
 
@@ -55,7 +57,7 @@ Chrome がつながらない → 止まって報告する。組み込みのブ�
 
 ### 開発サーバーで見るとき
 
-1. `git fetch` し、`git worktree add --detach .claude/worktrees/review-app origin/<既定ブランチ>` で既定ブランチを切る。作業ツリーの未コミットの変更を混ぜないためである。リポジトリの外に切らない — `.node-version` などのバージョン指定が効かず、依存の postinstall が落ちる
+1. `git fetch` し、`git worktree add --detach .claude/worktrees/review-app origin/<既定ブランチ>` で既定ブランチを切る(手順1で下書きのために切っていれば、それを使う)。作業ツリーの未コミットの変更を混ぜないためである。リポジトリの外に切らない — `.node-version` などのバージョン指定が効かず、依存の postinstall が落ちる
 2. `.dev.vars` など、git に無い手元の設定を本体から写す
 3. 立て方は `docs/agents/verification.md`・`AGENTS.md`・`package.json` の scripts に従う。依存を入れ、ローカルの DB にマイグレーションを当て、`dev` を空いたポートで背景に上げる
 4. リポジトリの開発用ログイン(`dev:sign-in` のように Cookie を出すスクリプト)で Cookie を得る。Chrome でそのオリジンを開き、`document.cookie` に入れて開き直す。Cookie の値は返答に書かない。開発用ログインが無ければ止まって報告する — 入口をコードに足すのはこのスキルの仕事ではない
@@ -119,7 +121,7 @@ Chrome がつながらない → 止まって報告する。組み込みのブ�
 
 見た場所: <本番の URL、または 開発サーバー(origin/main @<SHA>)> / 見た仕事: <仕事1>、<仕事2>(PC 幅・スマホ幅) / 見ていない: <確定のあとなど>
 
-<`docs/product.md` を下書きしたときだけ: `docs/product.md` を下書きした(未コミット)。出典: <README・LP・推測>。推測の行があれば、その目的に照らした案は割り引いて読んでほしい>
+<`docs/product.md` を下書きしたときだけ: `docs/product.md` を下書きした(worktree に書き、片付けで消した。全文は末尾)。出典: <README・LP・推測>。推測の行があれば、その目的に照らした案は割り引いて読んでほしい>
 
 ## 1. [高・S] <利用者ができるようになること、または困らなくなることを、利用者の言葉で>
 
@@ -138,13 +140,19 @@ Chrome がつながらない → 止まって報告する。組み込みのブ�
 
 - <あれば>
 
+## docs/product.md の下書き(下書きしたときだけ)
+
+<下書きの全文>
+
 ---
 
-issue にする番号を返してください(例: 1, 3)。
+issue にする番号を返してください(例: 1, 3)。下書きを残すなら、そう返してください。
 ```
 
 ユーザーが番号を返したら、その案を `gh issue create` で作る。題は案の見出し、本文は案の節そのままにする。リポジトリにトリアージ待ちのラベル(`needs-triage` など)があれば付ける。理由を添えて却下された案があれば、`docs/product.md` の「何をしないか」に理由と一緒に足すかを聞く。次の回が同じ案を出さないのは、そこに書かれたものだけである。
 
-報告を書いたら、`resize_window` で幅を戻し、開いたタブを閉じる。開発サーバーを立てたなら止め、`git worktree remove --force` で worktree を消す(Windows ではディレクトリが残ることがあるので、残ったら消す)。
+下書きを残すと返されたら、作業ツリーには触らずに新しい worktree で PR にする: `git worktree add -b docs/product-md .claude/worktrees/product-md origin/<既定ブランチ>`、報告の全文(却下した案の行を足すならそれも)を `docs/product.md` に書き、コミットして push し、`gh pr create --draft` で出す。出したら worktree を消す。
+
+報告を書いたら、`resize_window` で幅を戻し、開いたタブを閉じる。開発サーバーを立てたなら止める。`.claude/worktrees/review-app` を切ったなら `git worktree remove --force` で消す(Windows ではディレクトリが残ることがあるので、残ったら消す)。
 
 完了: 最大5件の案、落とした案、不具合らしきものが報告に載り、どれを issue にするかを聞いて止まっている。

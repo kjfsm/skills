@@ -138,7 +138,7 @@ def main():
 
     targets = [(REPO / "README.md", render_regions(REPO / "README.md", lambda b: (b, f"./skills/{b}/"), PROMOTED))]
     for readme in sorted((REPO / "skills").glob("**/README.md")):
-        bucket = str(readme.parent.relative_to(REPO / "skills"))
+        bucket = readme.parent.relative_to(REPO / "skills").as_posix()
         targets.append((readme, render_regions(readme, lambda _, b=bucket: (b, "./"), [None])))
     targets.append((PLUGIN, render_plugin()))
     targets += [(p, render_rule(p)) for p in RULE_COPIES]

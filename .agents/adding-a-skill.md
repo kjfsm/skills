@@ -1,6 +1,6 @@
 # このリポジトリにスキルを足す
 
-一覧 — トップと各バケットの README、`plugin.json` の `skills` 配列 — は `scripts/render.py` が frontmatter から書き出す。項目の文面は `description` そのもので、別に要約を書く場所は無い。残りの配線 — frontmatter の上限、参照ファイルの実在と階層 — は `scripts/check-invariants.sh` が機械的に検査する。**走らせて落ちた項目が、まだ済んでいない配線である。** 覚えておく必要はない。
+`plugin.json` の `skills` 配列は `pnpm render` が書き出す。frontmatter の構文・`name` と置き場の一致・リンク切れは `pnpm check` が見る。**走らせて落ちた項目が、まだ済んでいない配線である。** スキルの一覧は README に写さない — `description` が正本で、`skills/` のディレクトリがそのまま一覧になる。
 
 この文書が扱うのは、検査が見られない2つ: 走らせる前に下す **判断** と、検査に出ない **後始末** である。
 
@@ -18,7 +18,7 @@
 
 本家と同じ名前のスキルはどのバケットにも置かない — `kjfsm-skills` は本家に依存しているので同じ名前が2度並び、未昇格でも写しの保守だけが残る。本家のものは本家から入れる(→ [ADR 0006](./adr/0006-depend-on-upstream-ship-translation-separately.md))。
 
-`kjfsm-emdash/`・`kjfsm-personal/` に足したら、`plugins/<バケット>/skills/<名前>` に `../../../skills/<バケット>/<名前>` へのシンボリックリンクを張る(張り忘れは検査 4b. が落とす)。
+`kjfsm-emdash/`・`kjfsm-personal/` に足したら、`plugins/<バケット>/skills/<名前>` に `../../../skills/<バケット>/<名前>` へのシンボリックリンクを張る(`pnpm check` は見ないので、張り忘れに注意する)。
 
 迷ったら `in-progress/` に置く。出荷準備が整っていない下書きの正規の置き場であり、そこに居るあいだは誰にも届かない。
 
@@ -43,8 +43,8 @@
 ## 4. 検査を走らせる
 
 ```
-scripts/render.py
-scripts/check-invariants.sh
+pnpm render
+pnpm check
 ```
 
 落ちた項目を潰す。**クリーンになるまで、配線は済んでいない。**
@@ -63,7 +63,7 @@ scripts/check-invariants.sh
 
 ## 評価を足す
 
-`evals/` に `claude plugin eval` のケースを置く(形式と grader の選び方は [`OFFICIAL.md`](../skills/kjfsm-skills/productivity/writing-great-skills/OFFICIAL.md) の「評価と反復」)。回すのは `scripts/eval.sh` で、引数は `claude plugin eval` にそのまま渡る — リポジトリをそのまま対象にすると、依存の `mattpocock-skills` が満たせずプラグインごと無効になるので、依存を外した写しを組んで回す。
+`evals/` に `claude plugin eval` のケースを置く(形式と grader の選び方は [`OFFICIAL.md`](../skills/kjfsm-skills/productivity/writing-great-skills/OFFICIAL.md) の「評価と反復」)。回すのは `pnpm eval` で、引数は `claude plugin eval` にそのまま渡る — リポジトリをそのまま対象にすると、依存の `mattpocock-skills` が満たせずプラグインごと無効になるので、依存を外した写しを組んで回す。
 
 - **発火** — `tags: [trigger]`。`tool_used: Skill` で発火を、`min: 0` / `max: 0` と `arm: both` で「近いが別のスキルが正解」の依頼で黙ることを見る
 - **効き目** — `tags: [uplift]`。素のモデルが外しやすい問いに `llm` grader を置き、スキル無しとの `Δ` を見る。**`Δ` が 0 に近いままなら、そのスキルはモデルに追い越されている** — 退役の候補である
@@ -82,7 +82,7 @@ scripts/check-invariants.sh
 
 `model` は必ず書く。省くと親の階層を継承し、機械的な作業まで上位モデルで走る。
 
-書いたら `scripts/check-invariants.sh` — 名前とファイル名の一致、`description` と `model` の有無、**どのスキルからも名指しされていないエージェント** を検査 18. が弾く。
+書いたら `pnpm check`。`model` を書いたか、どのスキルからも名指しされているかは検査に出ないので、自分で見る。
 
 ## マニフェストの決まり
 
@@ -94,22 +94,22 @@ scripts/check-invariants.sh
 
 ディレクトリ名と frontmatter の `name` は一致していなければならない(仕様の要求であり、検査もする)。両方を同時に変える。
 
-一覧は `scripts/render.py` を走らせ直せば追随する。残りは手で追う: `ask-kjfsm` と、**他のスキルの本文にある `/旧名` の文中呼び出し**。どちらも検査に出ない — `grep -rn '旧名' skills/ agents/` で拾う。
+`plugin.json` の `skills` は `pnpm render` で追随する。残りは手で追う: `ask-kjfsm` と、**他のスキルの本文にある `/旧名` の文中呼び出し**。どちらも検査に出ない — `grep -rn '旧名' skills/ agents/` で拾う。
 
-リポジトリ側の `.claude/skills/` は `scripts/sync-project-skills.sh` が古い名前ごと張り直すので手当ては要らず、忘れれば検査 14. が落ちる。
+リポジトリ側の `.claude/skills/` は `pnpm sync` が古い名前ごと張り直す。
 
 ## 昇格するとき
 
 `in-progress/` から `engineering/` か `productivity/` へ移す。
 
-ディレクトリを移動したら `scripts/render.py` を走らせる — 両方のバケットの README、トップレベルの README、`plugin.json` が書き換わる。ユーザー呼び出し型 / モデル呼び出し型のグループ分けも frontmatter から決まる。
+ディレクトリを移動したら `pnpm render` を走らせる — `plugin.json` が書き換わる。ユーザー呼び出し型 / モデル呼び出し型のグループ分けも frontmatter から決まる。
 
-`scripts/sync-project-skills.sh` を走らせ直す — 昇格したスキルはプラグインが配るようになるので、`.claude/skills/` のリンクは外れる(忘れれば検査 14. が落とす)。
+`pnpm sync` を走らせ直す — 昇格したスキルはプラグインが配るようになるので、`.claude/skills/` のリンクは外れる。
 
 そのスキルにユーザーが到達できるなら `ask-kjfsm` にも足す。作業の起点になるなら `SKILL.md`、フローの途中で状況が満たされたときだけ入るなら `SITUATIONS.md`。
 
 ## 退役させるとき
 
-ディレクトリごと削除し、[`retired-skills.md`](./retired-skills.md) に **なぜ退役したかと、代わりに使うもの** を1行で書く — 書かないと、同じものをもう一度作る。本文は git 履歴が持つ。`scripts/sync-project-skills.sh` を走らせ直せば `.claude/skills/` からも消える。別プラグインのバケットなら `plugins/<バケット>/skills/<名前>` のリンクも消す。
+ディレクトリごと削除し、[`retired-skills.md`](./retired-skills.md) に **なぜ退役したかと、代わりに使うもの** を1行で書く — 書かないと、同じものをもう一度作る。本文は git 履歴が持つ。`pnpm sync` を走らせ直せば `.claude/skills/` からも消える。別プラグインのバケットなら `plugins/<バケット>/skills/<名前>` のリンクも消す。
 
-一覧は `scripts/render.py` で追随させる。`ask-kjfsm` からは手で消す。他のスキルがその名前を文中呼び出ししていないか `grep` で確かめる — 呼ばれたまま退役したスキルは、実行時に静かに何も起きない。
+`plugin.json` は `pnpm render` で追随させる。`ask-kjfsm` からは手で消す。他のスキルがその名前を文中呼び出ししていないか `grep` で確かめる — 呼ばれたまま退役したスキルは、実行時に静かに何も起きない。

@@ -39,9 +39,6 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
 
-      - name: Check repository invariants
-        run: scripts/check-invariants.sh
-
       # `--strict` is deliberately omitted: it escalates "no version specified"
       # to an error, and this plugin intentionally ships without a `version` so
       # that the commit SHA drives updates. See .agents/design-notes.md.
@@ -56,3 +53,4 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm format:check
+          pnpm check

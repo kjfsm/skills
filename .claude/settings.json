@@ -2,9 +2,9 @@
   "outputStyle": "kjfsm",
   "permissions": {
     "allow": [
-      "Bash(scripts/check-invariants.sh)",
-      "Bash(scripts/sync-project-skills.sh)",
-      "Bash(scripts/sync-project-skills.sh --check)",
+      "Bash(pnpm check)",
+      "Bash(pnpm render)",
+      "Bash(pnpm sync)",
       "Bash(claude plugin validate:*)",
       "Bash(pnpm format:check)"
     ]
